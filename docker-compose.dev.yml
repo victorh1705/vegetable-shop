@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vegetable-shop-dev
+    ports:
+      - "8080:8080"
+      - "5005:5005"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
+    labels:
+      - "app.description=Vegetable Shop REST API (Development)"
+      - "app.swagger-ui=http://localhost:8080/swagger-ui.html"
+      - "app.api-docs=http://localhost:8080/v3/api-docs"
+      - "app.health=http://localhost:8080/actuator/health"
+      - "app.debug-port=5005"
